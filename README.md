@@ -1,6 +1,14 @@
 ![Screenshot](./static/images/screenshot.png) 
 
-![](https://img.shields.io/badge/Version-v0.0.2-333333?style=for-the-badge&logo=github&link=https%3A%2F%2Fgithub.com%2Fspaaleks%2FPDFInsieme%2Freleases) ![](https://img.shields.io/badge/Docker-spaleks%2Fpdfinsieme-2496ED?style=for-the-badge&logo=docker&logoColor=FFFFFF&link=https%3A%2F%2Fhub.docker.com%2Fr%2Fspaleks%2Fpdfinsieme) ![](https://img.shields.io/badge/quay.io-spaleks%2Fpdfinsieme-EE0000?style=for-the-badge&logo=redhat&logoColor=FFFFFF&link=https%3A%2F%2Fquay.io%2Frepository%2Fspaleks%2Fpdfinsieme)
+<a href="https://github.com/spaaleks/PDFInsieme/releases">
+  <img src="https://img.shields.io/badge/Version-v0.0.2-333333?style=for-the-badge&logo=github" alt="Version">
+</a>
+<a href="https://hub.docker.com/r/spaleks/pdfinsieme">
+  <img src="https://img.shields.io/badge/Docker-spaleks%2Fpdfinsieme-2496ED?style=for-the-badge&logo=docker&logoColor=FFFFFF" alt="Docker image">
+</a>
+<a href="https://quay.io/repository/spaleks/pdfinsieme">
+  <img src="https://img.shields.io/badge/quay.io-spaleks%2Fpdfinsieme-EE0000?style=for-the-badge&logo=redhat&logoColor=FFFFFF" alt="Quay image">
+</a>
 
 # PDFInsieme
 
