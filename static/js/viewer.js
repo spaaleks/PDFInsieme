@@ -2,7 +2,7 @@ import { installIdleUI, installFullscreen } from "./components/ui-common.js";
 import { bootViewerBase } from "./components/viewer-base.js";
 import { attachLaser } from "./components/laser.js";
 
-installIdleUI(2000);
+installIdleUI(2000, ["ArrowLeft", "ArrowRight", "PageUp", "PageDown"]);
 installFullscreen(document.getElementById("fsBtn"));
 
 const socket = io();
@@ -29,7 +29,6 @@ const core = bootViewerBase({
   onFirstUpload: openModal
 });
 
-// host controls
 document.getElementById("prevBtn")?.addEventListener("click", () => socket.emit("step", { room: ROOM, delta: -1 }));
 document.getElementById("nextBtn")?.addEventListener("click", () => socket.emit("step", { room: ROOM, delta: 1 }));
 document.addEventListener("keydown", (e) => {
@@ -37,7 +36,6 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft" || e.key === "PageUp") socket.emit("step", { room: ROOM, delta: -1 });
 }, { passive: true });
 
-// lock button if present
 const lockBtn = document.getElementById("lockBtn");
 let lockedBy = null, statusEl = document.getElementById("status");
 function updateLockUI() {
@@ -54,12 +52,10 @@ if (lockBtn) {
   socket.on("sync", (d) => { lockedBy = d.locked_by || null; updateLockUI(); });
 }
 
-// presenter popup
 document.getElementById("presenterBtn")?.addEventListener("click", () => {
   window.open(`/r/${ROOM}/presenter`, "presenter_next", "width=1000,height=550");
 });
 
-// laser: host can send
 attachLaser({
   socket, room: ROOM,
   canvas: core.canvas,
@@ -70,7 +66,6 @@ attachLaser({
   containerEl: core.containerEl
 });
 
-// dropzone + upload (host only, if present)
 const dropzone = document.getElementById("dropzone");
 const uploadForm = document.getElementById("uploadForm");
 const fileInput = document.getElementById("fileInput");
@@ -107,7 +102,6 @@ document.getElementById('fileInput')?.addEventListener('change', (e) => {
 });
 
 
-// ---------------- Settings Modal ----------------
 const settingsBtn = document.getElementById('settingsBtn');
 const modal = document.getElementById('settingsModal');
 const modalClose = document.getElementById('modalClose');
@@ -151,7 +145,7 @@ if (guestToggle) {
       if (regularLink) regularLink.value = res.regular_url;
       if (guestLink) guestLink.value = res.guest_url;
     } catch (e) {
-      guestToggle.checked = !guestToggle.checked; // revert
+      guestToggle.checked = !guestToggle.checked;
       alert('Failed to update guest access.');
     }
   });
@@ -160,7 +154,7 @@ if (guestToggle) {
 function copyToClipboard(inputEl) {
   inputEl.select();
   inputEl.setSelectionRange(0, 99999);
-  document.execCommand('copy'); // fallback
+  document.execCommand('copy');
   if (navigator.clipboard) {
     navigator.clipboard.writeText(inputEl.value).catch(() => { });
   }

@@ -1,5 +1,4 @@
-# simple in-memory per-room state; replace with DB if you need persistence
-_room_state = {}  # room -> dict
+_room_state = {}
 
 def get_state(room: str):
     s = _room_state.get(room)

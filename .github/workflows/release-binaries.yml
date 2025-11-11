@@ -1,0 +1,54 @@
+name: Release Binaries
+
+on:
+  release:
+    types:
+      - published
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      IMAGE_TAG: pdfinsieme-release:${{ github.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build docker image (linux/amd64)
+        run: docker build -f .build/Dockerfile -t ${{ env.IMAGE_TAG }} .
+
+      - name: Save docker image
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          docker save ${{ env.IMAGE_TAG }} | gzip > dist/pdfinsieme.linux-amd64.tar.gz
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdfinsieme-binaries
+          path: dist/pdfinsieme.linux-amd64.tar.gz
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: pdfinsieme-binaries
+          path: release
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/pdfinsieme.linux-amd64.tar.gz
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

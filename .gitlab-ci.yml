@@ -18,7 +18,6 @@ stages:
     - docker build --pull -f .build/Dockerfile -t "$TARGET_IMAGE$tag" .
     - docker push "$TARGET_IMAGE$tag"
 
-# GitLab registry
 docker-build:
   extends: .build_template
   variables:
@@ -30,7 +29,6 @@ docker-build:
       when: never
     - exists: [.build/Dockerfile]
 
-# Docker Hub
 docker-build-dockerhub:
   extends: .build_template
   variables:

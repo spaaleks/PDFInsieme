@@ -13,7 +13,6 @@ def register_socketio_handlers(socketio):
         join_room(room)
         st = get_state(room)
         emit("sync", {"current_page": st["current_page"], "num_pages": st["num_pages"], "locked_by": st["locked_by"]})
-        # Timerzustand an neu Beigetretene senden
         emit("timer_update", timer_state(room))
 
     @socketio.on("report_num_pages")
@@ -81,7 +80,6 @@ def register_socketio_handlers(socketio):
 
     @socketio.on("disconnect")
     def on_disconnect():
-        # release any room locked by this sid
         for room in all_rooms():
             st = get_state(room)
             if st.get("locked_by") == request.sid:
@@ -115,14 +113,11 @@ def register_socketio_handlers(socketio):
         if not room:
             return
         st = get_state(room)
-        # only the locker may broadcast pointer when locked
         if st.get("locked_by") and st["locked_by"] != request.sid:
             return
-        # expect normalized coords in [0,1], plus page number
         x = data.get("x"); y = data.get("y"); page = data.get("page")
         if not (isinstance(x, (int, float)) and isinstance(y, (int, float)) and isinstance(page, int)):
             return
-        # clamp
         x = max(0.0, min(1.0, float(x)))
         y = max(0.0, min(1.0, float(y)))
         socketio.emit("pointer_update", {"x": x, "y": y, "page": page}, to=room)
