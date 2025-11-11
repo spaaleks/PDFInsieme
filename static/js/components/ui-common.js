@@ -1,13 +1,18 @@
-export function installIdleUI(ms = 2000) {
+export function installIdleUI(ms = 2000, ignoredKeys = []) {
     let t;
+    const ignoreSet = new Set(ignoredKeys);
     const mark = () => {
         document.body.classList.remove("idle");
         clearTimeout(t);
         t = setTimeout(() => document.body.classList.add("idle"), ms);
     };
-    ["mousemove", "mousedown", "touchstart", "wheel", "keydown"].forEach(ev =>
+    ["mousemove", "mousedown", "touchstart", "wheel"].forEach(ev =>
         window.addEventListener(ev, mark, { passive: true })
     );
+    window.addEventListener("keydown", (e) => {
+        if (ignoreSet.has(e.key)) return;
+        mark();
+    }, { passive: true });
     mark();
 }
 

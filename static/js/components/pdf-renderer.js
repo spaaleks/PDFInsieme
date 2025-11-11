@@ -28,10 +28,9 @@ export class PdfRenderer {
     this.cancelActive();
     const page = await this.pdfDoc.getPage(pageNum);
 
-    const rotation = ((page.rotate || 0) % 360 + 360) % 360; // normalize
+    const rotation = ((page.rotate || 0) % 360 + 360) % 360;
     const baseViewport = page.getViewport({ scale: 1, rotation });
 
-    // respect wrapper padding + canvas margins
     const wrapRect = wrapEl.getBoundingClientRect();
     const wrapCS = getComputedStyle(wrapEl);
     const padL = parseFloat(wrapCS.paddingLeft) || 0;
@@ -51,17 +50,14 @@ export class PdfRenderer {
     const scale = Math.max(0.1, Math.min(maxW / baseViewport.width, maxH / baseViewport.height));
     const viewport = page.getViewport({ scale, rotation });
 
-    // device pixel ratio scaling via renderContext.transform
     const dpr = window.devicePixelRatio || 1;
 
-    // size canvas; DO NOT set canvas transform
     canvas.width = Math.ceil(viewport.width * dpr);
     canvas.height = Math.ceil(viewport.height * dpr);
     canvas.style.width = Math.ceil(viewport.width) + 'px';
     canvas.style.height = Math.ceil(viewport.height) + 'px';
 
     const ctx = canvas.getContext("2d");
-    // reset any prior transform to identity
     if (ctx.resetTransform) ctx.resetTransform(); else ctx.setTransform(1, 0, 0, 1, 0, 0);
 
     const seq = ++this.renderSeq;
@@ -83,13 +79,11 @@ export class PdfRenderer {
       if (this.activeRenderTask === task) this.activeRenderTask = null;
     }
 
-    // re-measure after layout settles once; re-render if available area changed
     await new Promise(requestAnimationFrame);
     const afterRect = wrapEl.getBoundingClientRect();
     const afterW = Math.max(1, afterRect.width - padL - padR - marL - marR);
     const afterH = Math.max(1, afterRect.height - padT - padB - marT - marB);
     if (Math.abs(afterW - maxW) > 1 || Math.abs(afterH - maxH) > 1) {
-      // layout changed; render again with new size
       this.renderPage(pageNum, canvas, wrapEl, labelEl, labelPrefix);
     }
   }

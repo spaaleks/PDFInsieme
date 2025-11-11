@@ -1,4 +1,3 @@
-// Shared laser overlay. Host can send, everyone can receive.
 export function attachLaser({ socket, room, canvas, overlay, dot, pageRef, enableSend = false, containerEl }) {
     const place = ({ x, y }) => {
         const r = canvas.getBoundingClientRect();
@@ -8,7 +7,6 @@ export function attachLaser({ socket, room, canvas, overlay, dot, pageRef, enabl
     };
     const hide = () => { dot.style.transform = "translate(-9999px,-9999px)"; };
 
-    // receive
     socket.on("pointer_update", (d) => {
         if (!d || typeof d.x !== "number" || typeof d.y !== "number") return;
         if (d.page !== pageRef()) return;
@@ -18,7 +16,6 @@ export function attachLaser({ socket, room, canvas, overlay, dot, pageRef, enabl
 
     if (!enableSend) return { place, hide };
 
-    // send
     let active = false, raf = null, last = null;
     const send = () => {
         raf = null;
