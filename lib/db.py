@@ -1,9 +1,20 @@
 import os, sqlite3
+from pathlib import Path
 
-DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data/database.db")
+_BASE_DIR = Path(__file__).resolve().parent.parent
+_DEFAULT_DB_PATH = _BASE_DIR / "data" / "database.db"
+DB_PATH = os.environ.get("PDFINSIEME_DB_PATH", str(_DEFAULT_DB_PATH))
+
+def set_db_path(path: str):
+    global DB_PATH
+    if path:
+        DB_PATH = path
+
+def get_db_path():
+    return DB_PATH or str(_DEFAULT_DB_PATH)
 
 def db():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(get_db_path())
     conn.row_factory = sqlite3.Row
     return conn
 

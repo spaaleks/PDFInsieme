@@ -78,7 +78,6 @@ def uploaded_file(room, filename):
 
 @bp.route("/g/<room>", methods=["GET"])
 def guest_view(room):
-    # Only serve if enabled
     if not get_guest_enabled(room):
         return render_template("error.html", msg="Guest access is disabled."), 403
     root = current_app.config["UPLOAD_ROOT"]
